@@ -43,6 +43,10 @@ export class PokerogueSessionSavedataApi extends ApiBase {
       const urlSearchParams = this.toUrlSearchParams(params);
       const response = await this.doGet(`/savedata/session/get?${urlSearchParams}`);
 
+      if (response.status === 404) {
+        return null;
+      }
+
       return await response.text();
     } catch (err) {
       console.warn("Could not get session savedata!", err);
