@@ -1281,6 +1281,10 @@ export class GameData {
     console.debug(`Session data saved to slot ${globalScene.sessionSlotId}!`);
 
     if (bypassLogin || !sync) {
+      if (bypassLogin || skipVerification) {
+        globalScene.ui.savingIcon.hide();
+        return true;
+      }
       const verified = await this.verify();
       globalScene.ui.savingIcon.hide();
       return verified;
