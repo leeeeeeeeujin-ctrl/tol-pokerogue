@@ -37,7 +37,7 @@ RUN chown -R appuser:appgroup /app
 USER appuser
 
 # Set environment variables
-ENV VITE_BYPASS_LOGIN=1 \
+ENV VITE_BYPASS_LOGIN=0 \
     VITE_BYPASS_TUTORIAL=0 \
     NEXT_TELEMETRY_DISABLED=1 \
     PNP_HOME=/home/appuser/.shrc \

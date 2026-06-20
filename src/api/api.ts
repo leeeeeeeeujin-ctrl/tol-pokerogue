@@ -1,6 +1,7 @@
 import { PokerogueAccountApi } from "#api/account-api";
 import { PokerogueAdminApi } from "#api/admin-api";
 import { ApiBase } from "#api/api-base";
+import { PokerogueChatApi } from "#api/chat-api";
 import { PokerogueDailyApi } from "#api/daily-api";
 import { PokerogueSavedataApi } from "#api/savedata-api";
 import type { TitleStatsResponse } from "#types/api";
@@ -10,6 +11,7 @@ export class PokerogueApi extends ApiBase {
   public readonly account: PokerogueAccountApi;
   public readonly daily: PokerogueDailyApi;
   public readonly admin: PokerogueAdminApi;
+  public readonly chat: PokerogueChatApi;
   public readonly savedata: PokerogueSavedataApi;
 
   constructor(base: string) {
@@ -18,6 +20,7 @@ export class PokerogueApi extends ApiBase {
     this.account = new PokerogueAccountApi(base);
     this.daily = new PokerogueDailyApi(base);
     this.admin = new PokerogueAdminApi(base);
+    this.chat = new PokerogueChatApi(base);
     this.savedata = new PokerogueSavedataApi(base);
   }
 

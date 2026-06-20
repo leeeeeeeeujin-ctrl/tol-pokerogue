@@ -6,6 +6,7 @@ export interface UserInfo {
   discordId: string;
   googleId: string;
   hasAdminRole: boolean;
+  chatNickname?: string;
 }
 
 export interface TitleStatsResponse {

@@ -92,6 +92,158 @@ input:-internal-autofill-selected {
   background-clip: text;
 }
 
+/* TOL chat overlay */
+
+.tol-chat {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  left: max(0.75rem, env(safe-area-inset-left));
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  font-family: "emerald", monospace;
+}
+
+.tol-chat * {
+  box-sizing: border-box;
+}
+
+.tol-chat button,
+.tol-chat input {
+  font-family: inherit;
+}
+
+.tol-chat-bar,
+.tol-chat-panel {
+  width: min(44rem, 100%);
+  border: 2px solid #9db5c9;
+  background: rgba(23, 36, 58, 0.94);
+  color: #eef7ff;
+  box-shadow: 0 0 0 2px rgba(10, 18, 31, 0.9);
+  pointer-events: auto;
+}
+
+.tol-chat-bar {
+  min-height: 2rem;
+  padding: 0.35rem 0.7rem;
+  overflow: hidden;
+  border-radius: 4px;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: left;
+  text-overflow: ellipsis;
+  text-shadow: 1px 1px #102030;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tol-chat-bar:focus-visible,
+.tol-chat button:focus-visible,
+.tol-chat input:focus-visible {
+  outline: 2px solid #f3d37a;
+  outline-offset: 2px;
+}
+
+.tol-chat-panel {
+  display: flex;
+  height: min(17rem, calc(100vh - 2rem));
+  flex-direction: column;
+  border-radius: 5px;
+}
+
+.tol-chat.collapsed .tol-chat-panel,
+.tol-chat.expanded .tol-chat-bar {
+  display: none;
+}
+
+.tol-chat-header,
+.tol-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem;
+  background: rgba(48, 68, 104, 0.92);
+}
+
+.tol-chat-title {
+  flex: 1;
+  font-size: 1rem;
+  text-shadow: 1px 1px #102030;
+}
+
+.tol-chat-close,
+.tol-chat-send {
+  border: 1px solid #b6ccd9;
+  border-radius: 3px;
+  background: #3b527d;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.tol-chat-messages {
+  flex: 1;
+  padding: 0.55rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #9db5c9 rgba(23, 36, 58, 0.94);
+}
+
+.tol-chat-messages p {
+  margin: 0 0 0.35rem;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.tol-chat-messages p.mine {
+  color: #ffe3a5;
+}
+
+.tol-chat-message-nick {
+  color: #9ed3ff;
+}
+
+.tol-chat-message-body {
+  color: inherit;
+}
+
+.tol-chat-nickname,
+.tol-chat-input {
+  min-width: 0;
+  height: 1.9rem;
+  border: 1px solid #9db5c9;
+  border-radius: 3px;
+  background: #18253a;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.tol-chat-nickname {
+  width: 6.5rem;
+}
+
+.tol-chat-input {
+  flex: 1;
+}
+
+@media (max-width: 520px) {
+  .tol-chat {
+    right: 0.45rem;
+    left: 0.45rem;
+  }
+
+  .tol-chat-panel {
+    height: min(15rem, calc(100vh - 1rem));
+  }
+
+  .tol-chat-nickname {
+    width: 5rem;
+  }
+}
+
 /* Touch Controls: */
 
 #touchControls {

@@ -1,11 +1,13 @@
 import crypto from "node:crypto";
 import http from "node:http";
+import { pathToFileURL } from "node:url";
 import { hashPassword, newToken, verifyPassword } from "./auth.mjs";
 import { initSchema, pool, query, withTransaction } from "./db.mjs";
 
 const port = Number(process.env.SERVER_PORT ?? 8001);
 const gameUrl = process.env.GAME_URL ?? "http://localhost:8000";
 const allowAllOrigins = process.env.CORS_ALLOW_ALL === "1";
+const chatRetainMessages = Math.max(Number(process.env.CHAT_RETAIN_MESSAGES ?? 300), 50);
 
 function send(res, status, body = "", headers = {}) {
   const payload = typeof body === "string" ? body : JSON.stringify(body);
@@ -105,6 +107,22 @@ function normalizeUsername(username) {
   return String(username ?? "").trim();
 }
 
+function trimCodePoints(value, maxLength) {
+  return Array.from(value).slice(0, maxLength).join("");
+}
+
+function normalizeChatText(value, maxLength) {
+  const visibleText = Array.from(String(value ?? ""), char => {
+    const code = char.codePointAt(0) ?? 0;
+    return code < 32 || code === 127 ? " " : char;
+  }).join("");
+  return trimCodePoints(visibleText.replace(/\s+/g, " ").trim(), maxLength);
+}
+
+function normalizeChatNickname(value, fallback) {
+  return normalizeChatText(value || fallback, 16);
+}
+
 async function handleAccount(req, res, url) {
   if (url.pathname === "/account/register" && req.method === "POST") {
     const data = await readRequestData(req);
@@ -117,10 +135,11 @@ async function handleAccount(req, res, url) {
     }
 
     try {
-      await query(
-        "insert into accounts (id, username, password_hash) values ($1, $2, $3)",
-        [crypto.randomUUID(), username, hashPassword(password)],
-      );
+      await query("insert into accounts (id, username, password_hash) values ($1, $2, $3)", [
+        crypto.randomUUID(),
+        username,
+        hashPassword(password),
+      ]);
       send(res, 200, "");
     } catch (error) {
       if (error.code === "23505") {
@@ -165,6 +184,7 @@ async function handleAccount(req, res, url) {
       discordId: user.discord_id ?? "",
       googleId: user.google_id ?? "",
       hasAdminRole: false,
+      chatNickname: user.chat_nickname ?? "",
     });
     return;
   }
@@ -191,6 +211,135 @@ async function handleAccount(req, res, url) {
     }
     await query("update accounts set password_hash = $2 where id = $1", [user.id, hashPassword(password)]);
     send(res, 200, "");
+    return;
+  }
+
+  return false;
+}
+
+function serializeChatMessage(row, user) {
+  return {
+    id: Number(row.id),
+    nickname: row.nickname,
+    body: row.body,
+    createdAt: row.created_at,
+    mine: row.account_id === user.id,
+  };
+}
+
+async function pruneChatMessages() {
+  await query(
+    `
+      delete from chat_messages
+      where id < coalesce((
+        select min(id)
+        from (
+          select id
+          from chat_messages
+          order by id desc
+          limit $1
+        ) retained
+      ), 0)
+    `,
+    [chatRetainMessages],
+  );
+}
+
+async function handleChat(req, res, url) {
+  if (!url.pathname.startsWith("/chat/")) {
+    return false;
+  }
+
+  const user = await requireUser(req, res);
+  if (!user) {
+    return;
+  }
+
+  if (url.pathname === "/chat/profile" && req.method === "GET") {
+    sendJson(res, 200, {
+      nickname: user.chat_nickname || user.username,
+    });
+    return;
+  }
+
+  if (url.pathname === "/chat/profile" && req.method === "POST") {
+    const data = await readRequestData(req);
+    const nickname = normalizeChatNickname(data.nickname, user.username);
+    if (nickname.length === 0) {
+      send(res, 400, "invalid nickname");
+      return;
+    }
+    await query("update accounts set chat_nickname = $2 where id = $1", [user.id, nickname]);
+    sendJson(res, 200, { nickname });
+    return;
+  }
+
+  if (url.pathname === "/chat/messages" && req.method === "GET") {
+    const after = Number(url.searchParams.get("after") ?? 0);
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 30), 1), 50);
+
+    if (after > 0) {
+      const result = await query(
+        `
+          select id, account_id, nickname, body, created_at
+          from chat_messages
+          where id > $1
+          order by id asc
+          limit $2
+        `,
+        [after, limit],
+      );
+      sendJson(res, 200, { messages: result.rows.map(row => serializeChatMessage(row, user)) });
+      return;
+    }
+
+    const result = await query(
+      `
+        select id, account_id, nickname, body, created_at
+        from chat_messages
+        order by id desc
+        limit $1
+      `,
+      [limit],
+    );
+    sendJson(res, 200, { messages: result.rows.reverse().map(row => serializeChatMessage(row, user)) });
+    return;
+  }
+
+  if (url.pathname === "/chat/message" && req.method === "POST") {
+    const data = await readRequestData(req);
+    const body = normalizeChatText(data.body ?? data.message, 180);
+    const nickname = normalizeChatNickname(data.nickname, user.chat_nickname || user.username);
+
+    if (!body) {
+      send(res, 400, "empty message");
+      return;
+    }
+
+    const recent = await query(
+      "select exists(select 1 from chat_messages where account_id = $1 and created_at > now() - interval '900 milliseconds') as blocked",
+      [user.id],
+    );
+    if (recent.rows[0]?.blocked) {
+      send(res, 429, "too many messages");
+      return;
+    }
+
+    const result = await query(
+      `
+        insert into chat_messages (account_id, nickname, body)
+        values ($1, $2, $3)
+        returning id, account_id, nickname, body, created_at
+      `,
+      [user.id, nickname, body],
+    );
+
+    if (nickname !== user.chat_nickname) {
+      await query("update accounts set chat_nickname = $2 where id = $1", [user.id, nickname]);
+    }
+    await pruneChatMessages();
+
+    sendJson(res, 200, { message: serializeChatMessage(result.rows[0], user) });
     return;
   }
 
@@ -309,11 +458,10 @@ async function handleSavedata(req, res, url) {
   if (url.pathname === "/savedata/session/newclear" && req.method === "GET") {
     const slot = Number(url.searchParams.get("slot"));
     const isVictory = url.searchParams.get("isVictory") === "true";
-    await query("update session_saves set is_cleared = true, is_victory = $3, updated_at = now() where account_id = $1 and slot = $2", [
-      user.id,
-      slot,
-      isVictory,
-    ]);
+    await query(
+      "update session_saves set is_cleared = true, is_victory = $3, updated_at = now() where account_id = $1 and slot = $2",
+      [user.id, slot, isVictory],
+    );
     await updateLastSessionSlot(user.id);
     sendJson(res, 200, true);
     return;
@@ -386,7 +534,15 @@ async function handleMisc(req, res, url) {
   return false;
 }
 
-async function route(req, res) {
+let schemaReady;
+
+async function ensureSchema() {
+  schemaReady ??= initSchema();
+  await schemaReady;
+}
+
+export async function handleRequest(req, res) {
+  await ensureSchema();
   applyCors(req, res);
   if (req.method === "OPTIONS") {
     send(res, 200, "");
@@ -396,6 +552,7 @@ async function route(req, res) {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
   const handled =
     (await handleAccount(req, res, url)) !== false
+    || (await handleChat(req, res, url)) !== false
     || (await handleSavedata(req, res, url)) !== false
     || (await handleMisc(req, res, url)) !== false;
 
@@ -404,25 +561,36 @@ async function route(req, res) {
   }
 }
 
-await initSchema();
-
-const server = http.createServer((req, res) => {
-  route(req, res).catch(error => {
-    console.error(error);
-    if (!res.headersSent) {
-      send(res, 500, "internal server error");
-    } else {
-      res.end();
-    }
+export function createServer() {
+  return http.createServer((req, res) => {
+    handleRequest(req, res).catch(error => {
+      console.error(error);
+      if (res.headersSent) {
+        res.end();
+      } else {
+        send(res, 500, "internal server error");
+      }
+    });
   });
-});
+}
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`TOL PokeRogue API listening on http://localhost:${port}`);
-});
+async function startServer() {
+  await ensureSchema();
+  const server = createServer();
+  server.listen(port, "0.0.0.0", () => {
+    console.log(`TOL PokeRogue API listening on http://localhost:${port}`);
+  });
 
-process.on("SIGINT", async () => {
-  server.close();
-  await pool.end();
-  process.exit(0);
-});
+  process.on("SIGINT", async () => {
+    server.close();
+    await pool.end();
+    process.exit(0);
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  startServer().catch(error => {
+    console.error(error);
+    process.exit(1);
+  });
+}
