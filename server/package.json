@@ -1,0 +1,12 @@
+{
+  "name": "tol-pokerogue-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node src/migrate.mjs",
+    "start": "node src/server.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
