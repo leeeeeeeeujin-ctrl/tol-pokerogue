@@ -1,0 +1,95 @@
+import { applyAbAttrs } from "#abilities/apply-ab-attrs";
+import { globalScene } from "#app/global-scene";
+import { getPokemonNameWithAffix } from "#app/messages";
+import { CommonBattleAnim } from "#data/battle-anims";
+import { getStatusEffectActivationText } from "#data/status-effect";
+import type { BattlerIndex } from "#enums/battler-index";
+import { CommonAnim } from "#enums/move-anims-common";
+import { AbilityId } from "#enums/ability-id";
+import { StatusEffect } from "#enums/status-effect";
+import { PokemonPhase } from "#phases/pokemon-phase";
+import { BooleanHolder, NumberHolder, toDmgValue } from "#utils/common";
+
+function hasActiveAntagonism(pokemon: ReturnType<PostTurnStatusEffectPhase["getPokemon"]>): boolean {
+  if (!pokemon) {
+    return false;
+  }
+  const field = pokemon.isPlayer() ? globalScene.getPlayerField() : globalScene.getEnemyField();
+  return field.some(fieldPokemon => fieldPokemon?.isActive(true) && fieldPokemon.hasAbility(AbilityId.ANTAGONISM));
+}
+
+export class PostTurnStatusEffectPhase extends PokemonPhase {
+  public readonly phaseName = "PostTurnStatusEffectPhase";
+  // biome-ignore lint/complexity/noUselessConstructor: Not unnecessary as it makes battlerIndex required
+  constructor(battlerIndex: BattlerIndex) {
+    super(battlerIndex);
+  }
+
+  start() {
+    const pokemon = this.getPokemon();
+    if (!pokemon?.isActive(true) || !pokemon.status?.isPostTurn() || pokemon.switchOutStatus) {
+      this.end();
+      return;
+    }
+
+    pokemon.status.incrementTurn();
+    const cancelled = new BooleanHolder(false);
+    applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon, cancelled });
+    applyAbAttrs("BlockStatusDamageAbAttr", { pokemon, cancelled });
+
+    if (cancelled.value) {
+      this.end();
+      return;
+    }
+
+    globalScene.phaseManager.queueMessage(
+      getStatusEffectActivationText(pokemon.status.effect, getPokemonNameWithAffix(pokemon)),
+    );
+
+    const damage = new NumberHolder(0);
+    switch (pokemon.status.effect) {
+      case StatusEffect.POISON:
+        damage.value = toDmgValue(pokemon.getMaxHp() / 8);
+        break;
+      case StatusEffect.TOXIC:
+        damage.value = toDmgValue((pokemon.getMaxHp() * pokemon.status.toxicTurnCount) / 16);
+        break;
+      case StatusEffect.BURN:
+        damage.value = toDmgValue(pokemon.getMaxHp() / 16);
+        applyAbAttrs("ReduceBurnDamageAbAttr", { pokemon, burnDamage: damage });
+        break;
+    }
+
+    if (damage.value) {
+      if (
+        (pokemon.status.effect === StatusEffect.POISON || pokemon.status.effect === StatusEffect.TOXIC)
+        && hasActiveAntagonism(pokemon)
+      ) {
+        globalScene.phaseManager.unshiftNew(
+          "PokemonHealPhase",
+          pokemon.getBattlerIndex(),
+          damage.value,
+          null,
+          true,
+          false,
+        );
+        new CommonBattleAnim(CommonAnim.POISON + (pokemon.status.effect - 1), pokemon).play(false, () => this.end());
+        return;
+      }
+      // Set preventEndure flag to avoid pokemon surviving thanks to focus band, sturdy, endure ...
+      // TODO: Why doesn't this call `damageAndUpdate`?
+      globalScene.damageNumberHandler.add(this.getPokemon(), pokemon.damage(damage.value, false, true));
+      pokemon.updateInfo();
+      applyAbAttrs("PostDamageAbAttr", { pokemon, damage: damage.value });
+    }
+    new CommonBattleAnim(CommonAnim.POISON + (pokemon.status.effect - 1), pokemon).play(false, () => this.end());
+  }
+
+  override end() {
+    if (globalScene.currentBattle.isClassicFinalBoss) {
+      globalScene.initFinalBossPhaseTwo(this.getPokemon());
+    } else {
+      super.end();
+    }
+  }
+}
