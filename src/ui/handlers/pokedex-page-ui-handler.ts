@@ -48,11 +48,12 @@ import { UiMode } from "#enums/ui-mode";
 import { UiTheme } from "#enums/ui-theme";
 import type { Variant } from "#sprites/variant";
 import { getVariantIcon, getVariantTint } from "#sprites/variant";
+import { RibbonData } from "#system/ribbons/ribbon-data";
 import { SettingKeyboard } from "#system/settings-keyboard";
 import type { BiomeTierTimeOfDay } from "#types/biomes";
 import type { DexEntry } from "#types/dex-data";
 import type { LevelMoves } from "#types/pokemon-level-moves";
-import type { StarterAttributes } from "#types/save-data";
+import type { StarterAttributes, StarterDataEntry } from "#types/save-data";
 import type { OptionSelectItem } from "#ui/abstract-option-select-ui-handler";
 import { BaseStatsOverlay } from "#ui/base-stats-overlay";
 import { MessageUiHandler } from "#ui/message-ui-handler";
@@ -215,6 +216,36 @@ const languageSettings: { [key: string]: LanguageSetting } = {
 const valueReductionMax = 2;
 
 const speciesContainerX = 109;
+
+function getDexEntry(speciesId: SpeciesId): DexEntry {
+  return (
+    globalScene.gameData.dexData[speciesId] ?? {
+      seenAttr: 0n,
+      caughtAttr: 0n,
+      natureAttr: 0,
+      seenCount: 0,
+      caughtCount: 0,
+      hatchedCount: 0,
+      ivs: [0, 0, 0, 0, 0, 0],
+      ribbons: new RibbonData(0),
+    }
+  );
+}
+
+function getStarterDataEntry(starterId: SpeciesId): StarterDataEntry {
+  return (
+    globalScene.gameData.starterData[starterId] ?? {
+      moveset: null,
+      eggMoves: 0,
+      candyCount: 0,
+      friendship: 0,
+      abilityAttr: 0,
+      passiveAttr: 0,
+      valueReduction: 0,
+      classicWinCount: 0,
+    }
+  );
+}
 
 enum MenuOptions {
   BASE_STATS,
@@ -794,7 +825,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
 
     this.menuContainer.setVisible(true);
 
-    this.speciesStarterDexEntry = this.species ? globalScene.gameData.dexData[this.species.speciesId] : null;
+    this.speciesStarterDexEntry = this.species ? getDexEntry(this.species.speciesId) : null;
     this.setSpecies();
     this.updateInstructions();
 
@@ -816,10 +847,10 @@ export class PokedexPageUiHandler extends MessageUiHandler {
           !isSeen
           || (!isStarterCaught && (o === MenuOptions.NATURES || o === MenuOptions.RIBBONS))
           || (this.tmMoves.length === 0 && o === MenuOptions.TM_MOVES)
-          || (!globalScene.gameData.dexData[this.species.speciesId].ribbons.getRibbons()
+          || (!getDexEntry(this.species.speciesId).ribbons.getRibbons()
             && o === MenuOptions.RIBBONS
             && !globalScene.showMissingRibbons
-            && !globalScene.gameData.starterData[this.species.speciesId]?.classicWinCount);
+            && !getStarterDataEntry(this.species.speciesId).classicWinCount);
         const color = getTextColor(isDark ? TextStyle.SHADOW_TEXT : TextStyle.SETTINGS_VALUE, false);
         const shadow = getTextColor(isDark ? TextStyle.SHADOW_TEXT : TextStyle.SETTINGS_VALUE, true);
         return `[shadow=${shadow}][color=${color}]${label}[/color][/shadow]`;
@@ -885,10 +916,12 @@ export class PokedexPageUiHandler extends MessageUiHandler {
       this.baseTotal = species.baseTotal;
     }
 
+    const starterData = getStarterDataEntry(this.starterId);
+
     this.eggMoves = speciesEggMoves[this.starterId] ?? [];
     this.hasEggMoves = Array.from(
       { length: 4 },
-      (_, em) => (globalScene.gameData.starterData[this.starterId].eggMoves & (1 << em)) !== 0,
+      (_, em) => (starterData.eggMoves & (1 << em)) !== 0,
     );
 
     this.tmMoves =
@@ -905,7 +938,6 @@ export class PokedexPageUiHandler extends MessageUiHandler {
     const passives = starterPassiveAbilities[passiveId];
     this.passive = this.formIndex in passives ? passives[formIndex] : passives[0];
 
-    const starterData = globalScene.gameData.starterData[this.starterId];
     const abilityAttr = starterData.abilityAttr;
     this.hasPassive = starterData.passiveAttr > 0;
 
@@ -922,7 +954,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
     ]);
     const speciesBiomes: Set<BiomeTierTimeOfDay> = new Set();
     for (const sId of evoLine) {
-      for (const bttod of catchableSpecies[sId]) {
+      for (const bttod of catchableSpecies[sId] ?? []) {
         speciesBiomes.add(bttod);
       }
     }
@@ -1029,7 +1061,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
       species.getFullUnlocksData();
     }
 
-    const dexEntry = globalScene.gameData.dexData[species.speciesId];
+    const dexEntry = getDexEntry(species.speciesId);
 
     return (dexEntry?.caughtAttr ?? 0n) & species.getFullUnlocksData();
   }
@@ -1264,7 +1296,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
         success = true;
       }
     } else {
-      const starterData = globalScene.gameData.starterData[this.starterId];
+      const starterData = getStarterDataEntry(this.starterId);
       // prepare persistent starter data to store changes
       const starterAttributes = this.starterAttributes;
 
@@ -1807,9 +1839,9 @@ export class PokedexPageUiHandler extends MessageUiHandler {
               break;
             }
 
-            const hasRibbons = globalScene.gameData.dexData[this.species.speciesId]?.ribbons.getRibbons();
+            const hasRibbons = getDexEntry(this.species.speciesId).ribbons.getRibbons();
             const { showMissingRibbons } = globalScene;
-            const classicWinCount = globalScene.gameData.starterData[this.species.speciesId]?.classicWinCount;
+            const classicWinCount = getStarterDataEntry(this.species.speciesId).classicWinCount;
 
             if (!hasRibbons && !showMissingRibbons && !classicWinCount) {
               ui.showText(i18next.t("pokedexUiHandler:noRibbons"));
@@ -1832,7 +1864,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
             this.blockInput = true;
             ui.setMode(UiMode.POKEDEX_PAGE, "refresh").then(() => {
               ui.showText(i18next.t("pokedexUiHandler:showNature"), null, () => {
-                const starterDexEntry = globalScene.gameData.dexData[this.getStarterSpeciesId(this.species.speciesId)];
+                const starterDexEntry = getDexEntry(this.getStarterSpeciesId(this.species.speciesId));
                 const natures = globalScene.gameData.getNaturesForAttr(starterDexEntry.natureAttr);
                 ui.setModeWithoutClear(UiMode.OPTION_SELECT, {
                   options: natures
@@ -2068,7 +2100,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
             }
 
             // Same species egg menu option.
-            const hatchCount = globalScene.gameData.dexData[this.starterId].hatchedCount;
+            const hatchCount = getDexEntry(this.starterId).hatchedCount;
             const sameSpeciesEggCost = getSameSpeciesEggCandyCounts(speciesStarterCosts[this.starterId], hatchCount);
             options.push({
               label: `×${sameSpeciesEggCost} ${i18next.t("pokedexUiHandler:sameSpeciesEgg")}`,
@@ -2365,7 +2397,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
   }
 
   private getFriendship(): { currentFriendship: number; friendshipCap: number } {
-    let currentFriendship = globalScene.gameData.starterData[this.starterId].friendship;
+    let currentFriendship = getStarterDataEntry(this.starterId).friendship;
     if (!currentFriendship || currentFriendship === undefined) {
       currentFriendship = 0;
     }
@@ -2380,7 +2412,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
    * @returns Whether the user has enough candies and a passive has not been unlocked already
    */
   private isPassiveAvailable(): boolean {
-    const starterData = globalScene.gameData.starterData[this.starterId];
+    const starterData = getStarterDataEntry(this.starterId);
 
     return (
       starterData.candyCount >= getPassiveCandyCount(speciesStarterCosts[this.starterId])
@@ -2393,7 +2425,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
    * @returns Whether the user has enough candies and all value reductions have not been unlocked already
    */
   private isValueReductionAvailable(): boolean {
-    const starterData = globalScene.gameData.starterData[this.starterId];
+    const starterData = getStarterDataEntry(this.starterId);
 
     return (
       starterData.candyCount
@@ -2407,8 +2439,8 @@ export class PokedexPageUiHandler extends MessageUiHandler {
    * @returns Whether the user has enough candies
    */
   private isSameSpeciesEggAvailable(): boolean {
-    const starterData = globalScene.gameData.starterData[this.starterId];
-    const hatchCount = globalScene.gameData.dexData[this.starterId].hatchedCount;
+    const starterData = getStarterDataEntry(this.starterId);
+    const hatchCount = getDexEntry(this.starterId).hatchedCount;
 
     return starterData.candyCount >= getSameSpeciesEggCandyCounts(speciesStarterCosts[this.starterId], hatchCount);
   }
@@ -2736,13 +2768,11 @@ export class PokedexPageUiHandler extends MessageUiHandler {
         this.pokemonCaughtHatchedContainer.setY(25);
         this.pokemonCandyIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[0])));
         this.pokemonCandyOverlayIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[1])));
+        const candyCount = species.speciesId === SpeciesId.PIKACHU ? 0 : getStarterDataEntry(this.starterId).candyCount;
         this.pokemonCandyCountText.setText(
-          `×${species.speciesId === SpeciesId.PIKACHU ? 0 : globalScene.gameData.starterData[this.starterId].candyCount}`,
+          `×${candyCount}`,
         );
-        updateCandyCountTextStyle(
-          this.pokemonCandyCountText,
-          species.speciesId === SpeciesId.PIKACHU ? 0 : globalScene.gameData.starterData[this.starterId].candyCount,
-        );
+        updateCandyCountTextStyle(this.pokemonCandyCountText, candyCount);
         this.pokemonCandyContainer.setVisible(true);
 
         if (Object.hasOwn(pokemonPrevolutions, species.speciesId)) {
@@ -2832,9 +2862,10 @@ export class PokedexPageUiHandler extends MessageUiHandler {
   private getCurrentDexProps(speciesId: SpeciesId): bigint {
     let props = 0n;
     const species = allSpecies.find(sp => sp.speciesId === speciesId);
+    const starterSpeciesId = this.getStarterSpeciesId(speciesId);
     const caughtAttr =
-      globalScene.gameData.dexData[speciesId].caughtAttr
-      & globalScene.gameData.dexData[this.getStarterSpeciesId(speciesId)].caughtAttr
+      getDexEntry(speciesId).caughtAttr
+      & getDexEntry(starterSpeciesId).caughtAttr
       & (species?.getFullUnlocksData() ?? 0n);
 
     // This checks the gender of the pokemon by checking:
@@ -2900,7 +2931,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
 
     this.statsContainer.setVisible(true);
 
-    const ivs = globalScene.gameData.dexData[this.getStarterSpeciesId(this.species.speciesId)].ivs;
+    const ivs = getDexEntry(this.getStarterSpeciesId(this.species.speciesId)).ivs;
     this.statsContainer.updateIvs(ivs);
   }
 
