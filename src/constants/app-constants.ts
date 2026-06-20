@@ -19,3 +19,5 @@ export const isApp = import.meta.env.MODE === "app";
 export const IS_TEST = import.meta.env.MODE === "test";
 
 export const bypassLogin = import.meta.env.VITE_BYPASS_LOGIN === "1";
+
+export const enableAscensionMode = import.meta.env.VITE_ENABLE_ASCENSION === "1";

@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly VITE_PORT?: `${number}`;
   readonly VITE_BYPASS_LOGIN?: "0" | "1";
   readonly VITE_BYPASS_TUTORIAL?: "0" | "1";
+  readonly VITE_ENABLE_ASCENSION?: "0" | "1";
   readonly VITE_API_BASE_URL?: HTTP_URL;
   readonly VITE_SERVER_URL?: HTTP_URL;
   readonly VITE_DISCORD_CLIENT_ID?: string;
