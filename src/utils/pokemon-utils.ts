@@ -38,6 +38,7 @@ export function getDexNumber(speciesId: SpeciesId): SpeciesId {
     || speciesId === SpeciesId.EUNSO_KNIGHT
     || speciesId === SpeciesId.BACKBONE_KNIGHT_EUNSO
     || speciesId === SpeciesId.KIRA
+    || speciesId === SpeciesId.TTYURAEGON
   ) {
     return speciesId;
   }

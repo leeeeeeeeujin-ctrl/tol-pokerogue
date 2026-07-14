@@ -296,6 +296,8 @@ export class PokemonBattleData {
   public berriesEaten: BerryType[] = [];
   /** Whether {@linkcode AbilityId.BACKBONE_KNIGHT} has already prevented a knockout this battle. */
   public backboneKnightEndured = false;
+  /** Whether {@linkcode AbilityId.SAMURAI_HEART} has been activated this battle. */
+  public samuraiHeartActivated = false;
 
   constructor(source?: PokemonBattleData | Partial<PokemonBattleData>) {
     if (source != null) {
@@ -303,6 +305,7 @@ export class PokemonBattleData {
       this.hasEatenBerry = source.hasEatenBerry ?? false;
       this.berriesEaten = source.berriesEaten ?? [];
       this.backboneKnightEndured = source.backboneKnightEndured ?? false;
+      this.samuraiHeartActivated = source.samuraiHeartActivated ?? false;
     }
   }
 }
