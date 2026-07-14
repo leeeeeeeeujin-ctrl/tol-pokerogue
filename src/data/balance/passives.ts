@@ -172,6 +172,7 @@ export const starterPassiveAbilities: StarterPassiveAbilities = {
   [SpeciesId.EUNSO_KNIGHT]: { 0: AbilityId.MARVEL_SCALE },
   [SpeciesId.BACKBONE_KNIGHT_EUNSO]: { 0: AbilityId.MARVEL_SCALE },
   [SpeciesId.KIRA]: { 0: AbilityId.VOLT_ABSORB },
+  [SpeciesId.TTYURAEGON]: { 0: AbilityId.NONE },
   [SpeciesId.MEWTWO]: { 0: AbilityId.NEUROFORCE, 1: AbilityId.NEUROFORCE, 2: AbilityId.NEUROFORCE },
   [SpeciesId.MEW]: { 0: AbilityId.PROTEAN },
 

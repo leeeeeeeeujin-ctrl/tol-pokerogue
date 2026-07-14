@@ -126,6 +126,7 @@ export const speciesStarterCosts = {
   [SpeciesId.DRATINI]: 4,
   [SpeciesId.EUNSO]: 6,
   [SpeciesId.KIRA]: 4,
+  [SpeciesId.TTYURAEGON]: 6,
   [SpeciesId.MEWTWO]: 8,
   [SpeciesId.MEW]: 5,
 

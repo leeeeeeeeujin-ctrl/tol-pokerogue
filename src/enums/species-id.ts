@@ -2167,4 +2167,5 @@ export enum SpeciesId {
   EUNSO_KNIGHT,
   BACKBONE_KNIGHT_EUNSO,
   KIRA,
+  TTYURAEGON,
 }
