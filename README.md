@@ -19,6 +19,9 @@ PokéRogue is a browser based Pokémon fangame heavily inspired by the roguelite
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md), this includes instructions on how to set up the game locally.
 
+For this TOL fork, Codex agents and external contributors should also read
+[CODEX_CONTRIBUTING.md](./CODEX_CONTRIBUTING.md) before opening a pull request.
+
 # 📝 Credits
 
 > If this project contains assets you have produced and you do not see your name, **please** reach out, either [here on GitHub](https://github.com/pagefaultgames/pokerogue/issues/new) or via [Discord](https://discord.gg/pokerogue).
