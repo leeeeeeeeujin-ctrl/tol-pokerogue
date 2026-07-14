@@ -20,6 +20,7 @@ Related submodule repositories:
 ## First Rules
 
 - Make pull requests against `leeeeeeeeujin-ctrl/tol-pokerogue:main`, not the upstream Pagefault Games repository.
+- Public repository access means you can read, fork, and open pull requests. It does not mean you can push directly to `leeeeeeeeujin-ctrl/tol-pokerogue`.
 - Keep changes focused. Do not mix unrelated UI experiments, multiplayer work, character data, and infrastructure changes in one PR.
 - Do not commit generated or local-only files such as `dist/`, `logs/`, `tmp/`, `node_modules/`, `.env*`, local save data, or debug dumps.
 - Do not revert existing local changes unless the maintainer explicitly asks for that.
@@ -43,6 +44,47 @@ Recommended runtime:
 - pnpm `10.x`
 
 The project may run on older Node versions, but builds can warn. Prefer the declared engine when preparing a PR.
+
+## If You Cannot Push
+
+If `git push` fails with `403`, `Permission denied`, `Repository not found`, or a message saying you do not have write access, that is expected for outside contributors and outside Codex sessions. Do not stop there. Fork the repository and open a pull request.
+
+If you are using GitHub CLI:
+
+```bash
+gh auth status
+gh repo fork leeeeeeeeujin-ctrl/tol-pokerogue --remote --remote-name fork
+git switch -c codex/short-change-name
+git add <changed-files>
+git commit -m "Describe the change"
+git push -u fork codex/short-change-name
+gh pr create --repo leeeeeeeeujin-ctrl/tol-pokerogue --base main --head <your-github-user>:codex/short-change-name
+```
+
+If `gh repo fork --remote` does not create a usable fork remote, create a fork in the GitHub web UI, then run:
+
+```bash
+git remote add fork https://github.com/<your-github-user>/tol-pokerogue.git
+git push -u fork codex/short-change-name
+gh pr create --repo leeeeeeeeujin-ctrl/tol-pokerogue --base main --head <your-github-user>:codex/short-change-name
+```
+
+If you are already on a fork and need to keep it current:
+
+```bash
+git remote add upstream https://github.com/leeeeeeeeujin-ctrl/tol-pokerogue.git
+git fetch upstream
+git rebase upstream/main
+```
+
+If you do not have GitHub credentials in the environment at all, you cannot upload a branch from that environment. Produce a patch instead and report it clearly:
+
+```bash
+git diff --binary > proposal.patch
+git status --short
+```
+
+Then tell the maintainer that a PR could not be created because no GitHub-authenticated push target was available.
 
 ## Running Locally
 
@@ -97,6 +139,8 @@ If your PR changes locales:
 3. After the locale commit is available in that repository, update the root repository submodule pointer and include it in the main PR.
 
 Do not point a root submodule update at a commit that exists only in your private fork. Reviewers and deployments must be able to fetch it from the public submodule repository.
+
+If you do not have write access to `tol-pokerogue-assets` or `tol-pokerogue-locales`, open companion PRs against those repositories first. The root repository PR should either wait for those submodule PRs to merge or explicitly explain that the submodule pointer is blocked on a maintainer-accessible commit.
 
 ## Custom Character Checklist
 
@@ -169,4 +213,3 @@ Before submitting, check:
 - No large binary file was added without a reason.
 - Save-data migration risk is explained if you changed species IDs, enum order, battle data, or serialized data.
 - UI changes were checked with keyboard navigation, not only mouse clicks.
-
