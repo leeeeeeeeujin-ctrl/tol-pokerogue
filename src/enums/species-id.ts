@@ -2163,4 +2163,8 @@ export enum SpeciesId {
   PALDEA_WOOPER = 8194,
   /**{@link https://bulbapedia.bulbagarden.net/wiki/Ursaluna_(Pokémon) | Source} */
   BLOODMOON_URSALUNA = 8901,
+  EUNSO = 8902,
+  EUNSO_KNIGHT,
+  BACKBONE_KNIGHT_EUNSO,
+  KIRA,
 }

@@ -814,19 +814,23 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
     await Promise.allSettled(loadPromises);
 
-    // This must be initiated before we queue loading, otherwise the load could have finished before
-    // we reach the line of code that adds the listener, causing a deadlock.
-    const waitOnLoadPromise = new Promise<void>(resolve =>
-      globalScene.load.once(Phaser.Loader.Events.COMPLETE, resolve),
-    );
+    const loader = globalScene.load;
+    const hasQueuedAssets = loader.isLoading() || !!loader.list.size || !!loader.inflight.size || !!loader.queue.size;
+    if (hasQueuedAssets) {
+      // This must be initiated before we queue loading, otherwise the load could have finished before
+      // we reach the line of code that adds the listener, causing a deadlock.
+      const waitOnLoadPromise = new Promise<void>(resolve =>
+        loader.once(Phaser.Loader.Events.COMPLETE, resolve),
+      );
 
-    if (!globalScene.load.isLoading()) {
-      globalScene.load.start();
+      if (!loader.isLoading()) {
+        loader.start();
+      }
+
+      // Wait for the assets we queued to load to finish loading, then...
+      // See https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises#creating_a_promise_around_an_old_callback_api
+      await waitOnLoadPromise;
     }
-
-    // Wait for the assets we queued to load to finish loading, then...
-    // See https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises#creating_a_promise_around_an_old_callback_api
-    await waitOnLoadPromise;
 
     // With the sprites loaded, generate the animation frame information
     if (this.isPlayer()) {
@@ -4093,6 +4097,13 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
         surviveDamage.value = this.lapseTag(BattlerTagType.STURDY);
       } else if (this.hp >= 1 && this.getTag(BattlerTagType.ENDURE_TOKEN)) {
         surviveDamage.value = this.lapseTag(BattlerTagType.ENDURE_TOKEN);
+      } else if (this.hp > 1 && this.hasAbility(AbilityId.BACKBONE_KNIGHT) && !this.battleData.backboneKnightEndured) {
+        this.battleData.backboneKnightEndured = true;
+        this.waveData.abilityRevealed = true;
+        surviveDamage.value = true;
+        globalScene.phaseManager.queueMessage(
+          `${getPokemonNameWithAffix(this)}'s ${allAbilities[AbilityId.BACKBONE_KNIGHT].name}!`,
+        );
       }
       if (!surviveDamage.value) {
         globalScene.applyModifiers(SurviveDamageModifier, this.isPlayer(), this, surviveDamage);

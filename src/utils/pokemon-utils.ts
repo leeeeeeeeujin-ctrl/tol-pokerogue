@@ -33,6 +33,14 @@ export function getPokemonSpecies(species: SpeciesId | SpeciesId[]): PokemonSpec
  * @returns The national dex number matching the `SpeciesId`
  */
 export function getDexNumber(speciesId: SpeciesId): SpeciesId {
+  if (
+    speciesId === SpeciesId.EUNSO
+    || speciesId === SpeciesId.EUNSO_KNIGHT
+    || speciesId === SpeciesId.BACKBONE_KNIGHT_EUNSO
+    || speciesId === SpeciesId.KIRA
+  ) {
+    return speciesId;
+  }
   return speciesId % 2000;
 }
 

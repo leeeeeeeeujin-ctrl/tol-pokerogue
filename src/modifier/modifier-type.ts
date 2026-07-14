@@ -34,6 +34,7 @@ import type { EnemyPokemon, PlayerPokemon, Pokemon } from "#field/pokemon";
 import {
   AddPokeballModifier,
   AddVoucherModifier,
+  AshenSmokeManualModifier,
   AttackTypeBoosterModifier,
   BaseStatModifier,
   BerryModifier,
@@ -1909,6 +1910,25 @@ const modifierTypeInitObj = Object.freeze({
         if (
           ![SpeciesId.GEODUDE, SpeciesId.NOSEPASS].includes(speciesForm.speciesId)
           || speciesForm.getAbility(2) !== AbilityId.THIS_IS_KNOWHOW
+          || pokemon.abilityIndex === 2
+        ) {
+          return PartyUiHandler.NoEffectMessage;
+        }
+        return null;
+      },
+      "abilityCapsule",
+    ),
+
+  ASHEN_SMOKE_MANUAL: () =>
+    new PokemonModifierType(
+      "modifierType:ModifierType.ASHEN_SMOKE_MANUAL",
+      "ability_capsule",
+      (type, args) => new AshenSmokeManualModifier(type, (args[0] as PlayerPokemon).id),
+      (pokemon: PlayerPokemon) => {
+        const speciesForm = pokemon.getSpeciesForm(true);
+        if (
+          speciesForm.speciesId !== SpeciesId.MISMAGIUS
+          || speciesForm.getAbility(2) !== AbilityId.ASHEN_SMOKE_WITCH
           || pokemon.abilityIndex === 2
         ) {
           return PartyUiHandler.NoEffectMessage;

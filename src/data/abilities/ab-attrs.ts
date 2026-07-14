@@ -2017,6 +2017,32 @@ export class ChainsawWoundPostAttackAbAttr extends PostAttackAbAttr {
   }
 }
 
+export class NeuroVoltageRecoilAbAttr extends PostAttackAbAttr {
+  private readonly recoilRatio: number;
+
+  constructor(recoilRatio: number) {
+    super((_user, _target, move) => move.category !== MoveCategory.STATUS, false);
+    this.recoilRatio = recoilRatio;
+  }
+
+  override canApply(params: PostMoveInteractionAbAttrParams): boolean {
+    return (
+      super.canApply(params)
+      && !params.simulated
+      && params.damage > 0
+      && params.hitResult < HitResult.NO_EFFECT
+      && !params.pokemon.turnData.neuroVoltageRecoilApplied
+    );
+  }
+
+  override apply({ pokemon }: PostMoveInteractionAbAttrParams): void {
+    pokemon.turnData.neuroVoltageRecoilApplied = true;
+    const recoilDamage = Math.max(1, toDmgValue(pokemon.getMaxHp() * this.recoilRatio));
+    pokemon.damageAndUpdate(recoilDamage, { result: HitResult.INDIRECT });
+    pokemon.turnData.damageTaken += recoilDamage;
+  }
+}
+
 export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
   private readonly stealCondition?: PokemonAttackCondition | undefined;
   private stolenItem?: PokemonHeldItemModifier | undefined;
@@ -6558,6 +6584,7 @@ export const AbilityAttrs = Object.freeze({
   MultCritAbAttr,
   NoFusionAbilityAbAttr,
   NoTransformAbilityAbAttr,
+  NeuroVoltageRecoilAbAttr,
   NonSuperEffectiveImmunityAbAttr,
   PokemonTypeChangeAbAttr,
   PostAttackAbAttr,

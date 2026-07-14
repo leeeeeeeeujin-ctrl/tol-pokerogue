@@ -158,6 +158,21 @@ function initGreatModifierPool() {
       18,
     ),
     new WeightedModifierType(
+      modifierTypes.ASHEN_SMOKE_MANUAL,
+      (party: Pokemon[]) =>
+        party.some(p => {
+          const speciesForm = p.getSpeciesForm(true);
+          return (
+            speciesForm.speciesId === SpeciesId.MISMAGIUS
+            && speciesForm.getAbility(2) === AbilityId.ASHEN_SMOKE_WITCH
+            && p.abilityIndex !== 2
+          );
+        })
+          ? 18
+          : 0,
+      18,
+    ),
+    new WeightedModifierType(
       modifierTypes.FULL_HEAL,
       (party: Pokemon[]) => {
         const statusEffectPartyMemberCount = Math.min(

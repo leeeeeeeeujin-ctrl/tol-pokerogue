@@ -168,6 +168,10 @@ export const starterPassiveAbilities: StarterPassiveAbilities = {
   [SpeciesId.DRATINI]: { 0: AbilityId.MULTISCALE },
   [SpeciesId.DRAGONAIR]: { 0: AbilityId.MULTISCALE },
   [SpeciesId.DRAGONITE]: { 0: AbilityId.AERILATE },
+  [SpeciesId.EUNSO]: { 0: AbilityId.MARVEL_SCALE },
+  [SpeciesId.EUNSO_KNIGHT]: { 0: AbilityId.MARVEL_SCALE },
+  [SpeciesId.BACKBONE_KNIGHT_EUNSO]: { 0: AbilityId.MARVEL_SCALE },
+  [SpeciesId.KIRA]: { 0: AbilityId.VOLT_ABSORB },
   [SpeciesId.MEWTWO]: { 0: AbilityId.NEUROFORCE, 1: AbilityId.NEUROFORCE, 2: AbilityId.NEUROFORCE },
   [SpeciesId.MEW]: { 0: AbilityId.PROTEAN },
 

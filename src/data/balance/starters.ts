@@ -60,6 +60,7 @@ export const speciesStarterCosts = {
   [SpeciesId.WARTORTLE]: 1,
   [SpeciesId.BLASTOISE]: 1,
   [SpeciesId.CATERPIE]: 5,
+  [SpeciesId.WEEDLE]: 1,
   [SpeciesId.PIDGEY]: 1,
   [SpeciesId.RATTATA]: 1,
   [SpeciesId.SPEAROW]: 1,
@@ -123,6 +124,8 @@ export const speciesStarterCosts = {
   [SpeciesId.ZAPDOS]: 6,
   [SpeciesId.MOLTRES]: 6,
   [SpeciesId.DRATINI]: 4,
+  [SpeciesId.EUNSO]: 6,
+  [SpeciesId.KIRA]: 4,
   [SpeciesId.MEWTWO]: 8,
   [SpeciesId.MEW]: 5,
 

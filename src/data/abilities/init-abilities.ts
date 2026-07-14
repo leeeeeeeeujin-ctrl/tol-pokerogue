@@ -86,6 +86,7 @@ import {
   MultCritAbAttr,
   NoFusionAbilityAbAttr,
   NonSuperEffectiveImmunityAbAttr,
+  NeuroVoltageRecoilAbAttr,
   NoTransformAbilityAbAttr,
   PokemonTypeChangeAbAttr,
   PostAttackApplyBattlerTagAbAttr,
@@ -2268,6 +2269,13 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.ANTAGONISM, 9).build(),
     new AbBuilder(AbilityId.PLAGUE_DOCTOR, 9).build(),
+    new AbBuilder(AbilityId.BACKBONE_KNIGHT, 9)
+      .attr(BattlerTagImmunityAbAttr, BattlerTagType.FLINCHED)
+      .build(),
+    new AbBuilder(AbilityId.NEURO_VOLTAGE, 9)
+      .attr(MovePowerBoostAbAttr, (_user, _target, move) => move.category !== MoveCategory.STATUS, 1.3)
+      .attr(NeuroVoltageRecoilAbAttr, 0.1)
+      .build(),
   );
 }
 

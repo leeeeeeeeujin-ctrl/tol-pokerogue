@@ -25,10 +25,15 @@ export const ASCENSION_TEST_SPECIES_IDS = [
   SpeciesId.SHUCKLE,
   SpeciesId.SNORUNT,
   SpeciesId.FROSLASS,
+  SpeciesId.MISDREAVUS,
   SpeciesId.RIOLU,
   SpeciesId.LUCARIO,
   SpeciesId.WISHIWASHI,
   SpeciesId.MISMAGIUS,
+  SpeciesId.EUNSO,
+  SpeciesId.EUNSO_KNIGHT,
+  SpeciesId.BACKBONE_KNIGHT_EUNSO,
+  SpeciesId.KIRA,
 ] as const satisfies readonly SpeciesId[];
 
 export const ASCENSION_TEST_ONLY_SPECIES_IDS = [
@@ -42,8 +47,11 @@ export const ASCENSION_TEST_ONLY_SPECIES_IDS = [
   SpeciesId.PRIMEAPE,
   SpeciesId.ANNIHILAPE,
   SpeciesId.FROSLASS,
+  SpeciesId.NOSEPASS,
   SpeciesId.LUCARIO,
   SpeciesId.MISMAGIUS,
+  SpeciesId.EUNSO_KNIGHT,
+  SpeciesId.BACKBONE_KNIGHT_EUNSO,
 ] as const satisfies readonly SpeciesId[];
 
 export function isAscensionTestSpecies(speciesId: SpeciesId | number): speciesId is SpeciesId {

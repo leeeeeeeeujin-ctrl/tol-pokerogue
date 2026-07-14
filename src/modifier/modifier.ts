@@ -2276,6 +2276,32 @@ export class CarrotKnowhowManualModifier extends ConsumablePokemonModifier {
   }
 }
 
+const ASHEN_SMOKE_MANUAL_SPECIES = [SpeciesId.MISMAGIUS];
+
+export class AshenSmokeManualModifier extends ConsumablePokemonModifier {
+  override shouldApply(playerPokemon?: PlayerPokemon): boolean {
+    return (
+      super.shouldApply(playerPokemon)
+      && !!playerPokemon
+      && ASHEN_SMOKE_MANUAL_SPECIES.includes(playerPokemon.getSpeciesForm(true).speciesId)
+      && playerPokemon.getSpeciesForm(true).getAbility(2) === AbilityId.ASHEN_SMOKE_WITCH
+      && playerPokemon.abilityIndex !== 2
+    );
+  }
+
+  override apply(playerPokemon: PlayerPokemon): boolean {
+    playerPokemon.abilityIndex = 2;
+    playerPokemon.summonData.ability = undefined;
+
+    const rootSpeciesId = playerPokemon.species.getRootSpeciesId();
+    if (Object.hasOwn(globalScene.gameData.starterData, rootSpeciesId)) {
+      globalScene.gameData.starterData[rootSpeciesId].abilityAttr |= AbilityAttr.ABILITY_HIDDEN;
+    }
+
+    return true;
+  }
+}
+
 export class PokemonLevelIncrementModifier extends ConsumablePokemonModifier {
   /**
    * Applies {@linkcode PokemonLevelIncrementModifier}

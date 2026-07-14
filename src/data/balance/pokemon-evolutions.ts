@@ -658,6 +658,12 @@ export const pokemonEvolutions = Object.freeze({
     new SpeciesEvolution(SpeciesId.GARDEVOIR, 30, null, null),
     new SpeciesEvolution(SpeciesId.GALLADE, 1, EvolutionItem.DAWN_STONE, {key: EvoCondKey.GENDER, gender: Gender.MALE}, [30, 30, 30]),
   ],
+  [SpeciesId.EUNSO]: [
+    new SpeciesEvolution(SpeciesId.EUNSO_KNIGHT, 20, null, null)
+  ],
+  [SpeciesId.EUNSO_KNIGHT]: [
+    new SpeciesEvolution(SpeciesId.BACKBONE_KNIGHT_EUNSO, 36, null, null)
+  ],
   [SpeciesId.SURSKIT]: [
     new SpeciesEvolution(SpeciesId.MASQUERAIN, 22, null, null)
   ],

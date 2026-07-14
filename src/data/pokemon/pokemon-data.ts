@@ -294,12 +294,15 @@ export class PokemonBattleData {
   public hasEatenBerry = false;
   /** Array containing all berries eaten and not yet recovered during this current battle; used by {@linkcode AbilityId.HARVEST} */
   public berriesEaten: BerryType[] = [];
+  /** Whether {@linkcode AbilityId.BACKBONE_KNIGHT} has already prevented a knockout this battle. */
+  public backboneKnightEndured = false;
 
   constructor(source?: PokemonBattleData | Partial<PokemonBattleData>) {
     if (source != null) {
       this.hitCount = source.hitCount ?? 0;
       this.hasEatenBerry = source.hasEatenBerry ?? false;
       this.berriesEaten = source.berriesEaten ?? [];
+      this.backboneKnightEndured = source.backboneKnightEndured ?? false;
     }
   }
 }
@@ -358,6 +361,7 @@ export class PokemonTurnData {
   public flightMentalModuleActivated = false;
   public emulateHorizonPending = false;
   public sortieOrderExtraHit = false;
+  public neuroVoltageRecoilApplied = false;
   public combiningPledge?: MoveId;
   public failedRunAway = false;
   public joinedRound = false;

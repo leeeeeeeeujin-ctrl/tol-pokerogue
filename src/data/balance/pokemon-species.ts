@@ -1784,6 +1784,10 @@ export function initSpecies() {
       new PokemonForm("Aqua Breed", "aqua", PokemonType.FIGHTING, PokemonType.WATER, 1.4, 110, AbilityId.INTIMIDATE, AbilityId.ANGER_POINT, AbilityId.CUD_CHEW, 490, 75, 110, 105, 30, 70, 100, 45, 50, 172, false, null, true)
     ),
     new PokemonSpecies(SpeciesId.PALDEA_WOOPER, 9, false, false, false, "Water Fish Pokémon", PokemonType.POISON, PokemonType.GROUND, 0.4, 11, AbilityId.POISON_POINT, AbilityId.WATER_ABSORB, AbilityId.UNAWARE, 210, 55, 45, 45, 25, 25, 15, 255, 50, 42, GrowthRate.MEDIUM_FAST, 50, false),
-    new PokemonSpecies(SpeciesId.BLOODMOON_URSALUNA, 9, true, false, false, "Peat Pokémon", PokemonType.GROUND, PokemonType.NORMAL, 2.7, 333, AbilityId.MINDS_EYE, AbilityId.NONE, AbilityId.NONE, 555, 113, 70, 120, 135, 65, 52, 75, 50, 278, GrowthRate.MEDIUM_FAST, 50, false)
+    new PokemonSpecies(SpeciesId.BLOODMOON_URSALUNA, 9, true, false, false, "Peat Pokémon", PokemonType.GROUND, PokemonType.NORMAL, 2.7, 333, AbilityId.MINDS_EYE, AbilityId.NONE, AbilityId.NONE, 555, 113, 70, 120, 135, 65, 52, 75, 50, 278, GrowthRate.MEDIUM_FAST, 50, false),
+    new PokemonSpecies(SpeciesId.EUNSO, 1, false, false, false, "Hidden Essence Pokémon", PokemonType.PSYCHIC, PokemonType.DRAGON, 0.8, 18, AbilityId.STEADFAST, AbilityId.NONE, AbilityId.BACKBONE_KNIGHT, 320, 60, 35, 55, 45, 90, 35, 120, 35, 64, GrowthRate.SLOW, null, false),
+    new PokemonSpecies(SpeciesId.EUNSO_KNIGHT, 1, false, false, false, "Silver Knight Pokémon", PokemonType.PSYCHIC, PokemonType.DRAGON, 1.2, 32, AbilityId.STEADFAST, AbilityId.NONE, AbilityId.BACKBONE_KNIGHT, 430, 75, 45, 75, 55, 125, 55, 60, 35, 150, GrowthRate.SLOW, null, false),
+    new PokemonSpecies(SpeciesId.BACKBONE_KNIGHT_EUNSO, 1, false, false, false, "Backbone Knight Pokémon", PokemonType.PSYCHIC, PokemonType.DRAGON, 1.5, 45, AbilityId.STEADFAST, AbilityId.NONE, AbilityId.BACKBONE_KNIGHT, 580, 100, 65, 110, 75, 170, 60, 45, 35, 290, GrowthRate.SLOW, null, false),
+    new PokemonSpecies(SpeciesId.KIRA, 1, false, false, false, "Voltage Agent Pokémon", PokemonType.ELECTRIC, null, 0.2, 2.2, AbilityId.NEURO_VOLTAGE, AbilityId.NONE, AbilityId.MOTOR_DRIVE, 485, 60, 40, 55, 125, 75, 130, 180, 35, 170, GrowthRate.MEDIUM_FAST, null, false)
   );
 }

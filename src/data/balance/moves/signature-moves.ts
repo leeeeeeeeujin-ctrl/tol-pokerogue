@@ -254,6 +254,7 @@ export const FORCED_SIGNATURE_MOVES: Partial<Record<SpeciesId, MoveId | MoveId[]
   [SpeciesId.CLAWITZER]: MoveId.WATER_PULSE,
   [SpeciesId.LUXRAY]: [MoveId.WILD_CHARGE, MoveId.SUPERCELL_SLAM],
   [SpeciesId.MISMAGIUS]: [MoveId.KILLING_MIST, MoveId.SIN_OF_LEPROSY, MoveId.SHADOW_BALL],
+  [SpeciesId.KIRA]: [MoveId.THUNDERBOLT, MoveId.OVERDRIVE, MoveId.ELECTRO_DRIFT],
   // Avoids bad moves from spawning due to poor learnsets
   [SpeciesId.GRANBULL]: MoveId.PLAY_ROUGH,
   [SpeciesId.SKUNTANK]: MoveId.POISON_JAB,

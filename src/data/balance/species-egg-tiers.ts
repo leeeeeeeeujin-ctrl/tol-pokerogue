@@ -70,6 +70,8 @@ export const speciesEggTiers = {
   [SpeciesId.ZAPDOS]: EggTier.EPIC,
   [SpeciesId.MOLTRES]: EggTier.EPIC,
   [SpeciesId.DRATINI]: EggTier.RARE,
+  [SpeciesId.EUNSO]: EggTier.EPIC,
+  [SpeciesId.KIRA]: EggTier.RARE,
   [SpeciesId.MEWTWO]: EggTier.LEGENDARY,
   [SpeciesId.MEW]: EggTier.EPIC,
 
