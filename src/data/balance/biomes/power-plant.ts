@@ -44,7 +44,7 @@ const pokemonPool: BiomePokemonPools = {
     [TimeOfDay.DAY]: [],
     [TimeOfDay.DUSK]: [],
     [TimeOfDay.NIGHT]: [],
-    [TimeOfDay.ALL]: [SpeciesId.MAREEP, SpeciesId.ROTOM],
+    [TimeOfDay.ALL]: [SpeciesId.MAREEP, SpeciesId.ROTOM, SpeciesId.KIRA],
   },
   [BiomePoolTier.SUPER_RARE]: {
     [TimeOfDay.DAWN]: [],

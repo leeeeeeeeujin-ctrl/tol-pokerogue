@@ -175,6 +175,7 @@ import {
   ReflectStatusMoveAbAttr,
   ReverseDrainAbAttr,
   RunSuccessAbAttr,
+  SamuraiHeartPostDefendAbAttr,
   SpeedBoostAbAttr,
   StabBoostAbAttr,
   StatMultiplierAbAttr,
@@ -2275,6 +2276,14 @@ export function initAbilities() {
     new AbBuilder(AbilityId.NEURO_VOLTAGE, 9)
       .attr(MovePowerBoostAbAttr, (_user, _target, move) => move.category !== MoveCategory.STATUS, 1.3)
       .attr(NeuroVoltageRecoilAbAttr, 0.1)
+      .build(),
+    new AbBuilder(AbilityId.SAMURAI_HEART, 9)
+      .attr(SamuraiHeartPostDefendAbAttr)
+      .attr(
+        MovePowerBoostAbAttr,
+        (user, _target, move) => user.battleData.samuraiHeartActivated && user.getMoveType(move) === PokemonType.FIRE,
+        1.5,
+      )
       .build(),
   );
 }

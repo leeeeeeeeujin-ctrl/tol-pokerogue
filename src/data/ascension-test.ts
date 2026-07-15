@@ -34,6 +34,7 @@ export const ASCENSION_TEST_SPECIES_IDS = [
   SpeciesId.EUNSO_KNIGHT,
   SpeciesId.BACKBONE_KNIGHT_EUNSO,
   SpeciesId.KIRA,
+  SpeciesId.TTYURAEGON,
 ] as const satisfies readonly SpeciesId[];
 
 export const ASCENSION_TEST_ONLY_SPECIES_IDS = [
