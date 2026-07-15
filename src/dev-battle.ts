@@ -381,6 +381,18 @@ const PRESETS: Record<string, Partial<DevBattleConfig>> = {
     ability: AbilityId.FLIGHT_MENTAL_MODULE,
     seed: "dev-battle-mental-flight",
   },
+  KIRA_TTYURAEGON: {
+    ...DEFAULT_DEV_BATTLE,
+    party: [SpeciesId.KIRA, SpeciesId.TTYURAEGON],
+    enemy: SpeciesId.BLISSEY,
+    seed: "dev-battle-kira-ttyuraegon",
+    level: 50,
+    enemyLevel: 50,
+    playerMoves: undefined,
+    enemyMoves: [MoveId.TACKLE],
+    ability: undefined,
+    enemyAbility: AbilityId.NONE,
+  },
 };
 
 export function maybeStartDevBattleFromUrl(): boolean {

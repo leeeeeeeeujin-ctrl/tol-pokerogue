@@ -102,6 +102,7 @@ const pokemonPool: BiomePokemonPools = {
       SpeciesId.BASTIODON,
       SpeciesId.HAWLUCHA,
       SpeciesId.GARGANACL,
+      SpeciesId.TTYURAEGON,
     ],
   },
   [BiomePoolTier.BOSS_SUPER_RARE]: {

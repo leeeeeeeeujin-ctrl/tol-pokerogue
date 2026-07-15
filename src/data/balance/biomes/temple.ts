@@ -34,7 +34,7 @@ const pokemonPool: BiomePokemonPools = {
     [TimeOfDay.DAY]: [],
     [TimeOfDay.DUSK]: [],
     [TimeOfDay.NIGHT]: [],
-    [TimeOfDay.ALL]: [SpeciesId.GIMMIGHOUL],
+    [TimeOfDay.ALL]: [SpeciesId.GIMMIGHOUL, SpeciesId.EUNSO],
   },
   [BiomePoolTier.SUPER_RARE]: {
     [TimeOfDay.DAWN]: [],
@@ -62,14 +62,14 @@ const pokemonPool: BiomePokemonPools = {
     [TimeOfDay.DAY]: [],
     [TimeOfDay.DUSK]: [],
     [TimeOfDay.NIGHT]: [],
-    [TimeOfDay.ALL]: [SpeciesId.GHOLDENGO],
+    [TimeOfDay.ALL]: [SpeciesId.GHOLDENGO, SpeciesId.EUNSO_KNIGHT],
   },
   [BiomePoolTier.BOSS_SUPER_RARE]: {
     [TimeOfDay.DAWN]: [],
     [TimeOfDay.DAY]: [],
     [TimeOfDay.DUSK]: [],
     [TimeOfDay.NIGHT]: [],
-    [TimeOfDay.ALL]: [SpeciesId.HOOPA, SpeciesId.TAPU_KOKO],
+    [TimeOfDay.ALL]: [SpeciesId.HOOPA, SpeciesId.TAPU_KOKO, SpeciesId.BACKBONE_KNIGHT_EUNSO],
   },
   [BiomePoolTier.BOSS_ULTRA_RARE]: {
     [TimeOfDay.DAWN]: [],

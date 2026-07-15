@@ -650,4 +650,5 @@ export enum AbilityId {
   PLAGUE_DOCTOR,
   BACKBONE_KNIGHT,
   NEURO_VOLTAGE,
+  SAMURAI_HEART,
 }

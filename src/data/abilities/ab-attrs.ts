@@ -774,6 +774,31 @@ export class PostDefendAbAttr extends AbAttr {
   override apply(_params: PostMoveInteractionAbAttrParams): void {}
 }
 
+/** Activates Samurai Heart after its bearer is damaged by an opposing move. */
+export class SamuraiHeartPostDefendAbAttr extends PostDefendAbAttr {
+  override canApply({
+    pokemon,
+    opponent,
+    move,
+    hitResult,
+    damage,
+    simulated,
+  }: PostMoveInteractionAbAttrParams): boolean {
+    return (
+      !simulated
+      && !pokemon.battleData.samuraiHeartActivated
+      && pokemon.getOpponents().includes(opponent)
+      && move.category !== MoveCategory.STATUS
+      && hitResult < HitResult.NO_EFFECT
+      && damage > 0
+    );
+  }
+
+  override apply({ pokemon }: PostMoveInteractionAbAttrParams): void {
+    pokemon.battleData.samuraiHeartActivated = true;
+  }
+}
+
 /** Class for abilities that make drain moves deal damage to user instead of healing them. */
 export class ReverseDrainAbAttr extends PostDefendAbAttr {
   override canApply({ move, opponent, simulated }: PostMoveInteractionAbAttrParams): boolean {
@@ -6706,6 +6731,7 @@ export const AbilityAttrs = Object.freeze({
   ReflectStatusMoveAbAttr,
   ReverseDrainAbAttr,
   RunSuccessAbAttr,
+  SamuraiHeartPostDefendAbAttr,
   SpeedBoostAbAttr,
   StabBoostAbAttr,
   StatMultiplierAbAttr,
